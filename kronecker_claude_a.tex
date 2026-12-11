@@ -1,0 +1,380 @@
+\documentclass[12pt]{article}% https://docs.google.com/document/d/1pckcq5BvVyv6NW-I_uWnqUdDLSW00c4XdgSRk8j4Zxw/edit?tab=t.0 https://share.google/aimode/Cmhi3R6fMOoVj8r0R
+
+% 1. Font encoding & typeface
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% 2. Math & utility packages
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{etoolbox}
+\usepackage{biblatex} 
+\addbibresource{global-bib-file-a.bib}
+%\usepackage{comment}
+
+% a. Define the boolean variable (defaults to false)
+\newbool{scribe}
+% b. Set the boolean value (\booltrue or \boolfalse)
+%\booltrue{scribe}
+\boolfalse{scribe}
+\ifbool{scribe}{
+    %\usepackage[paperwidth=6.2in, paperheight=8.2in, top=20pt, left=30pt, right=30pt, bottom=40pt]{geometry}
+    \usepackage[paperwidth=6.2in, paperheight=8.2in, top=20pt, left=30pt, right=20pt, bottom=40pt]{geometry}
+    \usepackage{XCharter}
+    \usepackage[xcharter,vvarbb]{newtxmath}
+}{
+    \usepackage[letterpaper, top=50pt, left=60pt, right=60pt, bottom=70pt]{geometry}
+}
+% 3. Load hyperref last
+\usepackage[pdfusetitle]{hyperref}
+
+\setlength{\parskip}{5pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Z}{\mathbb Z}
+
+\title{Optimality of the Least-Absolute-Remainder Euclidean Algorithm\\
+(Kronecker's Theorem)}
+\author{Pierre-Yves Gaillard}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+{\footnotesize This text is available at\\ \url{https://github.com/Pierre-Yves-Gaillard/kronecker-theorem}}
+\end{center}
+
+We prove a Theorem of Kronecker's stating that no Euclidean algorithm is shorter than the least-absolute-remainder
+Euclidean algorithm.
+
+The argument for the key inequality (Proposition~\ref{prop:key}) is based on a proof suggested by Claude (Anthropic's
+AI assistant). Claude also reviewed an earlier draft of this note and suggested many of the clarifications and corrections
+incorporated here. The author is responsible for any remaining errors.
+
+\section{Statements}
+
+\subsection*{Conventions}
+
+Here and in the sequel, $t\mid s$ means ``$t$ divides $s$'', and $t\nmid s$ means ``$t$ does not divide $s$''.
+All the pairs $(u,v)$ to which we apply the functions $r$, $S$, $L$, $M$ defined below are pairs of integers with
+$u>v\ge1$. The letters $a,b$ denote such a pair in the definitions and in the statement of the main theorem; in the
+proofs, letters such as $b,c,u,v,m,n$ are generic and are bound locally.
+
+\subsection*{Chains}
+
+\begin{definition}[Decreasing Euclidean chain]\label{def:DEC}
+Let $a>b\ge1$ be integers. A \emph{decreasing Euclidean chain of length} $n\ge1$ for $(a,b)$ is an $(n+1)$-tuple
+$(x_0, \ldots, x_n)$ of integers such that
+\begin{enumerate}
+ \item $x_0=a>x_1=b>x_2>\dots>x_n>0$, and
+ \item there are integers $q_1,\ldots,q_n$ and signs $\eps_2,\ldots,\eps_n\in\{-1,1\}$ such that
+  \begin{equation}\label{eq:i-th_eq}
+     x_{i-1}=x_iq_i+\eps_{i+1}x_{i+1}\qquad\text{for }1\le i<n,
+  \end{equation}
+  and
+  \[
+     x_{n-1}=x_nq_n.
+  \]
+\end{enumerate}
+The $x_i$ are called the \emph{links} of the chain. (For $n=1$ there are no signs, no relation of the form
+\eqref{eq:i-th_eq}, and the definition just says $a>b>0$ and $b\mid a$.)
+\end{definition}
+
+The motivation for considering such chains is that the last link $x_n$ is the gcd of $a$ and $b$. More precisely, we have
+\[
+\gcd(a,b)=\gcd(x_0,x_1)=\gcd(x_1,x_2)=\cdots=\gcd(x_{n-1},x_n)=x_n.
+\]
+Indeed, for $1\le i\le n-1$ we have, by \eqref{eq:i-th_eq},
+\[
+\gcd(x_{i-1},x_i)=\gcd(x_i,\eps_{i+1}x_{i+1})=\gcd(x_i,x_{i+1}),
+\]
+and $\gcd(x_{n-1},x_n)=x_n$ because of the final relation $x_{n-1}=x_nq_n$. This proves the assertion.
+
+\subsection*{The sets $S(u,v)$ and a reformulation}
+
+If $u>v\ge1$ are integers, we write $r(u,v)$ for the remainder of the Euclidean division of $u$ by $v$:
+\begin{equation}\label{eq:r}
+u=vq+r(u,v),\qquad 0\le r(u,v)<v.
+\end{equation}
+If moreover $v\nmid u$, we set
+\begin{equation}\label{eq:S}
+S(u,v):=\left\{w\in\Z\mid 0<w<v,\ u=vq+\eps w\text{ for some }q\in\Z,\ \eps\in\{-1,1\}\right\}.
+\end{equation}
+Note that $S(u,v)$ depends on $u$ only through its residue class modulo $v$.
+
+\begin{lemma}\label{lem:S}
+Let $u>v\ge1$ be integers with $v\nmid u$, and put $r=r(u,v)$. Then
+\[
+S(u,v)=\{r,\ v-r\}.
+\]
+In particular, $S(u,v)$ is nonempty and $\min S(u,v)\le v/2$. The set $S(u,v)$ has exactly one element if and only if
+$v=2r$.
+\end{lemma}
+
+\begin{proof}
+Since $v\nmid u$, we have $0<r<v$.
+
+First, $r\in S(u,v)$, because $u=vq+r$ for some $q$. Also $v-r\in S(u,v)$, because $0<v-r<v$ and
+$u=vq+r=v(q+1)-(v-r)$.
+
+Conversely, let $w\in S(u,v)$, say $u=vq'+\eps w$ with $q'\in\Z$ and $\eps=\pm1$. If $\eps=1$, then $u=vq'+w$ with
+$0<w<v$, so $w=r$ by uniqueness of the Euclidean division. If $\eps=-1$, then
+\[
+u=vq'-w=v(q'-1)+(v-w)\qquad\text{with }0<v-w<v,
+\]
+so $v-w=r$ by uniqueness, i.e.\ $w=v-r$.
+
+Finally $r+(v-r)=v$, so the smaller of the two elements is at most $v/2$, and the two elements coincide iff $v=2r$.
+\end{proof}
+
+\begin{lemma}[Reformulation of Definition~\ref{def:DEC}]\label{lem:reform}
+Let $a>b\ge1$ and $n\ge1$ be integers, and let $(x_0,\ldots,x_n)$ be a tuple of positive integers. Then it is a
+decreasing Euclidean chain for $(a,b)$ if and only if
+\begin{enumerate}
+ \item[\textup{(a)}] $x_0=a$ and $x_1=b$;
+ \item[\textup{(b)}] for $1\le i\le n$: $\;x_i\mid x_{i-1}\iff i=n$;
+ \item[\textup{(c)}] $x_{i+1}\in S(x_{i-1},x_i)$ for $1\le i<n$.
+\end{enumerate}
+(By \textup{(b)}, $x_i\nmid x_{i-1}$ for $i<n$, so the sets $S(x_{i-1},x_i)$ in \textup{(c)} are defined.)
+\end{lemma}
+
+\begin{proof}
+($\Rightarrow$) Assume $(x_0,\ldots,x_n)$ is a chain. Condition (a) is clear. The relation $x_{n-1}=x_nq_n$ gives
+$x_n\mid x_{n-1}$. For $1\le i<n$, suppose $x_i\mid x_{i-1}$; then \eqref{eq:i-th_eq} gives $x_i\mid x_{i+1}$, which
+is impossible since $0<x_{i+1}<x_i$. This proves (b). Finally, for $1\le i<n$, \eqref{eq:i-th_eq} reads
+$x_{i-1}=x_iq_i+\eps_{i+1}x_{i+1}$ with $0<x_{i+1}<x_i$, i.e.\ $x_{i+1}\in S(x_{i-1},x_i)$ (the set is defined
+because $x_i\nmid x_{i-1}$, by (b)).
+
+($\Leftarrow$) Assume (a), (b), (c). Then $x_0=a>b=x_1$, and, by the definition of $S$, $x_{i+1}<x_i$ for
+$1\le i<n$; all the $x_i$ are positive by hypothesis, so condition 1 of Definition~\ref{def:DEC} holds. Each
+membership $x_{i+1}\in S(x_{i-1},x_i)$ provides $q_i\in\Z$ and $\eps_{i+1}\in\{\pm1\}$ with
+\eqref{eq:i-th_eq}, and $x_n\mid x_{n-1}$ (by (b) with $i=n$) provides $q_n$ with $x_{n-1}=x_nq_n$.
+\end{proof}
+
+\subsection*{The algorithm}
+
+\begin{definition}[L.A.R.A.]\label{def:LARA}
+Given integers $a>b\ge1$, the \emph{least-absolute-remainder algorithm} (L.A.R.A.) defines recursively integers
+$x_0,\ldots,x_n$ as follows.
+ \begin{enumerate}
+  \item Set $x_0=a$, $x_1=b$.
+  \item Assuming that $x_0,\ldots,x_i$ (with $i\ge1$) have already been defined, do the following:
+   \begin{enumerate}
+    \item If $x_i\nmid x_{i-1}$, set $x_{i+1}=\min S(x_{i-1},x_i)$.
+    \item If $x_i\mid x_{i-1}$, set $n=i$ and stop.
+   \end{enumerate}
+ \end{enumerate}
+\end{definition}
+
+Since $x_{i+1}\in S(x_{i-1},x_i)$ satisfies $0<x_{i+1}<x_i$, the $x_i$ form a strictly decreasing sequence of positive
+integers, so the recursion stops after finitely many steps.
+
+\begin{lemma}\label{lem:LARA}
+The tuple $(x_0,\ldots,x_n)$ produced by the L.A.R.A.\ is a decreasing Euclidean chain for $(a,b)$. In particular,
+decreasing Euclidean chains for $(a,b)$ exist.
+\end{lemma}
+
+\begin{proof}
+Condition (a) of Lemma~\ref{lem:reform} holds by construction. For $1\le i<n$ the algorithm did not stop at step $i$,
+so $x_i\nmid x_{i-1}$, while $x_n\mid x_{n-1}$ because it stopped at step $n$; this is (b). Condition (c) holds because
+$x_{i+1}=\min S(x_{i-1},x_i)\in S(x_{i-1},x_i)$.
+\end{proof}
+
+\begin{definition}\label{def:LM}
+Let $a>b\ge1$ be integers. We denote by $L(a,b)$ the length of the chain for $(a,b)$ produced by the L.A.R.A., and by
+$M(a,b)$ the minimum length of a decreasing Euclidean chain for $(a,b)$ (it exists by Lemma~\ref{lem:LARA}).
+\end{definition}
+
+Trivially $M(a,b)\le L(a,b)$.
+
+\begin{remark}\label{rem:unique}
+A chain is determined by its links; the integers $q_i$ and signs $\eps_i$ are auxiliary data (this is the content of
+Lemma~\ref{lem:reform}), and they need not be unique. By Lemma~\ref{lem:S}, non-uniqueness occurs exactly when
+$S(x_{i-1},x_i)$ is a singleton, i.e.\ when $x_{i+1}=x_i/2$. For instance, $(3,2,1)$ is the chain given by the
+L.A.R.A.\ for $(3,2)$, and Equation~\eqref{eq:i-th_eq} for $i=1$ can be $3=2\cdot1+1$ or $3=2\cdot2-1$.
+\end{remark}
+
+\subsection*{The theorem}
+
+The classical Euclidean algorithm corresponds to the choice $\eps_i=+1$ for all $i$ (the remainder is always the
+least nonnegative one); the L.A.R.A.\ allows itself to use the other remainder when it is smaller. Kronecker's 
+theorem (see~\cite[sec.~III.4]{UspenskyHeaslet1939}) says that this greedy choice minimizes the number of division
+steps among all chains of the type considered here.
+% TODO: add a bibliographic reference for Kronecker's theorem (e.g. his Vorlesungen ueber Zahlentheorie).
+
+\begin{theorem}[Kronecker]\label{thm:main}
+For all integers $a>b\ge1$,
+\[
+L(a,b)=M(a,b).
+\]
+That is, the decreasing Euclidean chain produced by the L.A.R.A.\ is not longer than any other decreasing Euclidean
+chain for $(a,b)$.
+\end{theorem}
+
+The theorem will be deduced from the following inequality, which says that, at each step, taking the larger of the two
+possible remainders never saves any step. It is proved in Section~\ref{sec:proofs}.
+
+\begin{proposition}\label{prop:key}
+For all integers $b,c$ with $0<c\le b/2$,
+\[
+M(b,c)\le M(b,b-c).
+\]
+\end{proposition}
+
+\subsection*{Examples}
+
+The chain given by the L.A.R.A.\ is not always the only decreasing Euclidean chain of length $M(a,b)$. Consider
+$(a,b)=(33,13)$. We have $S(33,13)=\{6,7\}$ and $S(13,6)=\{1,5\}$, so the L.A.R.A.\ gives $(33,13,6,1)$, of length
+$3$, with the equations
+\begin{align*}
+33 &= 13\cdot 3-6,\\
+13 &= 6\cdot 2+1,\\
+ 6 &= 1\cdot 6.
+\end{align*}
+But $(33,13,7,1)$ is also a decreasing Euclidean chain of length $3$, given by
+\begin{align*}
+33 &= 13\cdot 2+7,\\
+13 &= 7\cdot 2-1,\\
+ 7 &= 1\cdot 7.
+\end{align*}
+For comparison, the classical Euclidean algorithm gives $(33,13,7,6,1)$, of length $4$.
+
+The equality $M(33,13)=3$, which results from Theorem~\ref{thm:main}, can also be checked directly. The chains above
+show $M(33,13)\le3$. Every decreasing Euclidean chain for $(33,13)$ ends with $\gcd(33,13)=1$. A chain of length~$1$
+would be $(33,13)$, which ends with $13\ne1$. A chain of length~$2$ would be $(33,13,1)$, which is impossible because
+$1\notin\{6,7\}=S(33,13)$, whereas Lemma~\ref{lem:reform}(c) requires $x_2\in S(x_0,x_1)$ when the length exceeds~$1$.
+Hence $M(33,13)\ge3$.
+
+\section{Proofs}\label{sec:proofs}
+
+\subsection*{The recurrences for $L$ and $M$}
+
+\begin{lemma}\label{lem:rec}
+Let $u>v\ge1$ be integers.
+\begin{enumerate}
+ \item If $v\mid u$, then $L(u,v)=M(u,v)=1$.
+ \item If $v\nmid u$ and $c=\min S(u,v)$, then
+ \begin{equation}\label{eq:rec_L}
+   L(u,v)=1+L(v,c),
+ \end{equation}
+ \begin{equation}\label{eq:rec_M}
+   M(u,v)=1+\min_{w\in S(u,v)}M(v,w)=1+\min\{M(v,c),\,M(v,v-c)\}.
+ \end{equation}
+\end{enumerate}
+(By Lemma~\ref{lem:S}, $S(u,v)=\{c,v-c\}$, which gives the second form of \eqref{eq:rec_M}; note that
+$v>c\ge1$ and $v>v-c\ge1$, so all the pairs occurring are admissible.)
+\end{lemma}
+
+\begin{proof}
+(1) By Lemma~\ref{lem:reform}(b) (with $i=1$), a chain for $(u,v)$ has length $1$ if and only if $v\mid u$, and then
+$(u,v)$ is the unique chain; the L.A.R.A.\ stops at $i=1$.
+
+(2) Assume $v\nmid u$. Equation~\eqref{eq:rec_L}: the first step of the L.A.R.A.\ for $(u,v)$ gives $x_2=c$, and each
+later step depends only on the two preceding links. Hence $(x_1,x_2,\ldots,x_n)$ is exactly the chain produced by the
+L.A.R.A.\ for $(v,c)$, and it has length $n-1$.
+
+Equation~\eqref{eq:rec_M}: since $v\nmid u$, every chain $(x_0,\ldots,x_n)$ for $(u,v)$ has $n\ge2$ by
+Lemma~\ref{lem:reform}(b), and $x_2\in S(x_0,x_1)=S(u,v)$ by Lemma~\ref{lem:reform}(c) with $i=1$. Fix $w\in S(u,v)$. By Lemma~\ref{lem:reform}, the map
+\[
+(x_0,x_1,x_2,\ldots,x_n)\longmapsto(x_1,x_2,\ldots,x_n)
+\]
+is a bijection from the set of chains for $(u,v)$ with $x_2=w$ onto the set of chains for $(v,w)$: deleting $x_0=u$
+preserves conditions (a), (b), (c) (re-indexed), and conversely, if $(y_0,\ldots,y_m)$ is a chain for $(v,w)$, then
+$(u,y_0,\ldots,y_m)$ satisfies (a), (b), (c), because $v\nmid u$ and $w\in S(u,v)$. The map lowers the length by $1$.
+Hence the minimum length of a chain for $(u,v)$ with $x_2=w$ is $1+M(v,w)$. Minimizing over $w\in S(u,v)$ gives
+\eqref{eq:rec_M}.
+\end{proof}
+
+\begin{lemma}\label{lem:cong}
+Let $m,m',n$ be integers with $m,m'>n\ge1$ and $m\equiv m'\pmod n$. Then $M(m,n)=M(m',n)$.
+\end{lemma}
+
+\begin{proof}
+If $n\mid m$, then $n\mid m'$, and both values are $1$ by Lemma~\ref{lem:rec}(1). Otherwise $n\nmid m$ and
+$n\nmid m'$, and $S(m,n)=S(m',n)$ because $S(u,v)$ depends only on $u$ modulo $v$ (equivalently, by
+Lemma~\ref{lem:S}, both sets equal $\{r,n-r\}$ with $r=r(m,n)=r(m',n)$). Thus the right-hand side of
+\eqref{eq:rec_M} is the same for $(m,n)$ and $(m',n)$.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:main}, assuming Proposition~\ref{prop:key}}
+
+We prove $L(a,b)=M(a,b)$ by strong induction on $a$, for all $b$ with $1\le b<a$.
+
+Let $a>b\ge1$, and assume $L(a',b')=M(a',b')$ for all pairs $a'>b'\ge1$ with $a'<a$. If $b\mid a$, both sides equal $1$
+by Lemma~\ref{lem:rec}(1). Otherwise, put $c=\min S(a,b)$. By Lemma~\ref{lem:S}, $S(a,b)=\{c,b-c\}$ and
+$1\le c\le b/2$. Since $b<a$ and $c<b$, the induction hypothesis gives $L(b,c)=M(b,c)$. Using
+\eqref{eq:rec_L}, then this equality, and then Proposition~\ref{prop:key} together with \eqref{eq:rec_M}, we get
+\[
+L(a,b)=1+L(b,c)=1+M(b,c)=1+\min\{M(b,c),M(b,b-c)\}=M(a,b).\quad\qed
+\]
+
+\subsection*{Idea of the proof of Proposition~\ref{prop:key}}
+
+Starting from $(b,b-c)$, the next link is $c$ or $b-2c$ (Lemma~\ref{lem:S}), whereas starting from $(b,c)$ we may
+replace $b$ by $b-c$ without changing $M$ (Lemma~\ref{lem:cong}). Setting $X=M(b-c,c)$ and $Y=M(b-c,b-2c)$, the
+statement reduces to $X\le 1+Y$: going through $b-2c$ instead of $c$ saves at most one step. This is proved by
+induction if $c\le b-2c$, and by a direct comparison otherwise.
+
+\subsection*{Proof of Proposition~\ref{prop:key}}
+
+If $c=b/2$, then $b-c=c$ and there is nothing to prove, so assume $2c<b$. We argue by strong induction on $b$ (no
+separate base case is needed: there is no admissible $c$ when $b\le2$). The induction hypothesis is: for all integers
+$u,v$ with $u<b$ and $0<v\le u/2$, we have $M(u,v)\le M(u,u-v)$. We must show
+\begin{equation}\label{eq:to-show}
+M(b,c)\le M(b,b-c).
+\end{equation}
+
+Since $2c<b$, we have $b-c>c\ge1$ and $b-2c\ge1$, so all pairs below are admissible. Put
+\[
+X=M(b-c,c),\qquad Y=M(b-c,b-2c).
+\]
+
+\emph{Step 1: $M(b,c)=X$.} Since $b\equiv b-c\pmod c$ and $b,\,b-c>c$, Lemma~\ref{lem:cong} gives
+\begin{equation}\label{eq:ingr1}
+M(b,c)=M(b-c,c)=X.
+\end{equation}
+
+\emph{Step 2: $M(b,b-c)=1+\min\{X,Y\}$.} We have $b=(b-c)\cdot1+c$ with $0<c<b-c$, so $r(b,b-c)=c$ and, in particular,
+$b-c\nmid b$. By Lemma~\ref{lem:S}, $S(b,b-c)=\{c,\ b-2c\}$, and then \eqref{eq:rec_M} yields
+\begin{equation}\label{eq:ingr2}
+M(b,b-c)=1+\min\{M(b-c,c),\,M(b-c,b-2c)\}=1+\min\{X,Y\}.
+\end{equation}
+
+\emph{Step 3: reduction to $X\le1+Y$.} By \eqref{eq:ingr1} and \eqref{eq:ingr2}, inequality \eqref{eq:to-show} reads
+$X\le1+\min\{X,Y\}=\min\{1+X,1+Y\}$. Since $X\le1+X$ holds trivially, \eqref{eq:to-show} follows from
+\begin{equation}\label{eq:tech}
+X\le 1+Y.
+\end{equation}
+
+\emph{Step 4: proof of \eqref{eq:tech}.} Since $b-2c>0$ and $c>0$, exactly one of the following two cases occurs.
+
+\emph{Case 1: $c\le b-2c$.} Then $3c\le b$, i.e.\ $0<c\le(b-c)/2$, and $b-c<b$. The induction hypothesis, applied to
+$u=b-c$ and $v=c$, gives
+\[
+X=M(b-c,c)\le M(b-c,\,(b-c)-c)=M(b-c,b-2c)=Y\le 1+Y.
+\]
+
+\emph{Case 2: $b-2c<c$.} Since $b-c=c\cdot1+(b-2c)$ with $0<b-2c<c$, we have $r(b-c,c)=b-2c\ne0$, so $c\nmid b-c$, and
+$b-2c\in S(b-c,c)$ by Lemma~\ref{lem:S}. Then \eqref{eq:rec_M} gives
+\begin{equation}\label{eq:ineq}
+X=M(b-c,c)\le 1+M(c,b-2c).
+\end{equation}
+Moreover $c\equiv b-c\pmod{b-2c}$ (because $(b-c)-c=b-2c$), and $c,\,b-c>b-2c\ge1$, so Lemma~\ref{lem:cong} gives
+\begin{equation}\label{eq:eq}
+M(c,b-2c)=M(b-c,b-2c)=Y.
+\end{equation}
+Combining \eqref{eq:ineq} and \eqref{eq:eq} gives $X\le1+Y$.
+
+In both cases \eqref{eq:tech} holds, hence \eqref{eq:to-show} holds, and the proposition is proved.\qed
+
+\printbibliography
+
+\end{document}
